@@ -14,9 +14,12 @@ find_package(nav2_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(auto_apms_behavior_tree REQUIRED)
 
-# Kilted and later: Nav2 BT nodes expect nav2::LifecycleNode (from nav2_ros_common)
-# Jazzy: Nav2 BT nodes expect rclcpp::Node
-if(NOT "$ENV{ROS_DISTRO}" STREQUAL "jazzy")
+# Jazzy and Kilted: Nav2 BT nodes expect rclcpp::Node
+# Lyrical and later: Nav2 BT nodes expect nav2::LifecycleNode (from nav2_ros_common)
+if("$ENV{ROS_DISTRO}" STREQUAL "jazzy" OR "$ENV{ROS_DISTRO}" STREQUAL "kilted")
+  set(_nav2_uses_rclcpp_node TRUE)
+else()
+  set(_nav2_uses_rclcpp_node FALSE)
   find_package(nav2_ros_common REQUIRED)
 endif()
 
@@ -42,9 +45,9 @@ target_include_directories(${PROJECT_NAME}_navigator PRIVATE
 # Define the ROS distro as a compile-time constant for runtime logging or feature detection
 target_compile_definitions(${PROJECT_NAME}_navigator PRIVATE AUTO_APMS_NAV2_ROS_DISTRO="$ENV{ROS_DISTRO}")
 
-# Jazzy-specific behavior (rclcpp::Node client, no cancel_timeout)
-if("$ENV{ROS_DISTRO}" STREQUAL "jazzy")
-  target_compile_definitions(${PROJECT_NAME}_navigator PRIVATE AUTO_APMS_NAV2_ROS_JAZZY)
+# Jazzy and Kilted: rclcpp::Node client and rclcpp_lifecycle parent node
+if(_nav2_uses_rclcpp_node)
+  target_compile_definitions(${PROJECT_NAME}_navigator PRIVATE AUTO_APMS_NAV2_RCLCPP_NODE)
 endif()
 
 target_link_libraries(${PROJECT_NAME}_navigator PRIVATE
@@ -65,7 +68,7 @@ else()
     ${nav2_core_LIBRARIES}
   )
 endif()
-if(NOT "$ENV{ROS_DISTRO}" STREQUAL "jazzy")
+if(NOT _nav2_uses_rclcpp_node)
   target_link_libraries(${PROJECT_NAME}_navigator PRIVATE nav2_ros_common::nav2_ros_common)
 endif()
 
