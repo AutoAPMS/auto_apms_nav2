@@ -16,8 +16,10 @@
   <depend>nav2_msgs</depend>
   <depend>rclcpp</depend>
   <depend>auto_apms_behavior_tree</depend>
-  <depend condition="$ROS_DISTRO != jazzy">nav2_ros_common</depend>
-  <depend condition="$ROS_DISTRO == jazzy">nav2_util</depend>
+  <depend condition="$ROS_DISTRO != jazzy and $ROS_DISTRO != kilted">nav2_ros_common</depend>
+  <depend>nav2_util</depend>
+  <!-- Lyrical: nav2_behavior_tree exports nav2_common to CMake but does not declare it -->
+  <build_depend>nav2_common</build_depend>
 
   <export>
     <build_type>ament_cmake</build_type>

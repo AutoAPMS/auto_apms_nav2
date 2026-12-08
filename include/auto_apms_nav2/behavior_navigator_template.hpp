@@ -18,15 +18,17 @@
 #include "nav2_core/behavior_tree_navigator.hpp"
 #include "rclcpp/rclcpp.hpp"
 
-// Jazzy: Nav2 BT nodes expect rclcpp::Node
-// Kilted+: Nav2 BT nodes expect nav2::LifecycleNode from nav2_ros_common
-#ifdef AUTO_APMS_NAV2_ROS_JAZZY
+// Jazzy and Kilted: Nav2 BT nodes expect rclcpp::Node
+// Lyrical+: Nav2 BT nodes expect nav2::LifecycleNode from nav2_ros_common
+#ifdef AUTO_APMS_NAV2_RCLCPP_NODE
 #include "nav2_util/node_utils.hpp"
 using Nav2ClientNodeT = rclcpp::Node;
+using Nav2ParentNodeT = rclcpp_lifecycle::LifecycleNode;
 #else
 #include "nav2_ros_common/lifecycle_node.hpp"
 #include "nav2_ros_common/node_utils.hpp"
 using Nav2ClientNodeT = nav2::LifecycleNode;
+using Nav2ParentNodeT = nav2::LifecycleNode;
 #endif
 
 namespace auto_apms_nav2
@@ -57,7 +59,7 @@ public:
   ~BehaviorNavigatorTemplate() override = default;
 
   bool on_configure(
-    rclcpp_lifecycle::LifecycleNode::WeakPtr parent_node, const std::vector<std::string> & plugin_lib_names,
+    Nav2ParentNodeT::WeakPtr parent_node, const std::vector<std::string> & plugin_lib_names,
     const nav2_core::FeedbackUtils & feedback_utils, nav2_core::NavigatorMuxer * plugin_muxer,
     std::shared_ptr<nav2_util::OdomSmoother> odom_smoother) override;
 
@@ -84,7 +86,7 @@ BehaviorNavigatorTemplate<TreeExecutorNodeT>::BehaviorNavigatorTemplate(const st
 
 template <class TreeExecutorNodeT>
 bool BehaviorNavigatorTemplate<TreeExecutorNodeT>::on_configure(
-  rclcpp_lifecycle::LifecycleNode::WeakPtr parent_node, const std::vector<std::string> & /*plugin_lib_names*/,
+  Nav2ParentNodeT::WeakPtr parent_node, const std::vector<std::string> & /*plugin_lib_names*/,
   const nav2_core::FeedbackUtils & feedback_utils, nav2_core::NavigatorMuxer * plugin_muxer,
   std::shared_ptr<nav2_util::OdomSmoother> odom_smoother)
 {
@@ -115,7 +117,7 @@ bool BehaviorNavigatorTemplate<TreeExecutorNodeT>::on_configure(
      std::string("__node:=") + std::string(node->get_name()) + "_" + client_node_name + "_rclcpp_node", "-p",
      "use_sim_time:=" + std::string(node->get_parameter("use_sim_time").as_bool() ? "true" : "false"), "--"});
   client_node_ = std::make_shared<Nav2ClientNodeT>("_", options);
-#ifndef AUTO_APMS_NAV2_ROS_JAZZY
+#ifndef AUTO_APMS_NAV2_RCLCPP_NODE
   client_node_->configure();
   client_node_->activate();
 
@@ -193,7 +195,7 @@ template <class TreeExecutorNodeT>
 bool BehaviorNavigatorTemplate<TreeExecutorNodeT>::on_cleanup()
 {
   tree_executor_node_.reset();
-#ifndef AUTO_APMS_NAV2_ROS_JAZZY
+#ifndef AUTO_APMS_NAV2_RCLCPP_NODE
   client_node_->deactivate();
   client_node_->cleanup();
 #endif

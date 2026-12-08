@@ -1,10 +1,6 @@
 <p align="center">
-  <img width="28%" alt="Nav2" src="https://raw.githubusercontent.com/ros-navigation/navigation2/main/doc/nav2_logo.png">
-  &emsp;&emsp;
-  <img width="48%" alt="AutoAPMS" src="https://autoapms.github.io/auto-apms-guide/logo/autoapms_logo.svg">
+  <img src="docs/banner.svg" alt="AutoAPMS Nav2 Navigators: AutoAPMS behaviors inside the Nav2 BT Navigator" width="100%">
 </p>
-
-<h3 align="center">AutoAPMS behaviors inside the Nav2 BT Navigator</h3>
 
 <p align="center">
   <a href="https://github.com/AutoAPMS/auto_apms_nav2/actions/workflows/jazzy.yaml"><img alt="Jazzy (apt)" src="https://github.com/AutoAPMS/auto_apms_nav2/actions/workflows/jazzy.yaml/badge.svg"></a>
@@ -17,9 +13,6 @@
 </p>
 
 This package plugs [AutoAPMS](https://github.com/AutoAPMS/auto-apms) into [Nav2](https://nav2.org/). It provides navigator plugins for the Nav2 BT Navigator that run behavior trees with the AutoAPMS executor, so Nav2 trees and your own behaviors share one execution engine, one CLI and one way of registering nodes.
-
-- **apt** workflows build against the released AutoAPMS packages.
-- **source** workflows build against AutoAPMS `master` to catch incompatibilities before a release.
 
 ## How it fits together
 
@@ -34,7 +27,7 @@ flowchart LR
 
 ## What's inside
 
-| | |
+| Component | What it does |
 | :--- | :--- |
 | **`NavigateToPoseNavigator`** | Serves Nav2's `navigate_to_pose` action. Each goal runs Nav2's default *navigate to pose with replanning and recovery* tree in an AutoAPMS executor. |
 | **`GenericBehaviorNavigator`** | Runs any AutoAPMS behavior through the `StartTreeExecutor` action, with all executor features: build handlers, behavior library, parameters, Groot2 monitoring. |
@@ -70,12 +63,23 @@ ros2 behavior list | grep auto_apms_nav2
 ros2 behavior run --start-action /auto_apms_generic_behavior_navigator/start \
   --build-handler auto_apms_behavior_tree::TreeFromStringBuildHandler \
   --node-manifest auto_apms_nav2::behavior_tree_nodes \
-  --build-request '<root BTCPP_format="4" main_tree_to_execute="SpinAndWait"><BehaviorTree ID="SpinAndWait"><Sequence><Spin spin_dist="1.57"/><Wait wait_duration="1.0"/></Sequence></BehaviorTree></root>'
+  --build-request '
+<root BTCPP_format="4" main_tree_to_execute="SpinAndWait">
+  <BehaviorTree ID="SpinAndWait">
+    <Sequence>
+      <Spin spin_dist="1.57"/>
+      <Wait wait_duration="1.0"/>
+    </Sequence>
+  </BehaviorTree>
+</root>'
 ```
 
 ## Supported distributions
 
 Jazzy, Kilted and Lyrical. Rolling is not covered because Nav2 has no Rolling release.
+
+- **apt** workflows build against the released AutoAPMS packages.
+- **source** workflows build against AutoAPMS `master` to catch incompatibilities before a release.
 
 ## License
 
