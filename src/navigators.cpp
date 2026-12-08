@@ -17,7 +17,7 @@
 #include <thread>
 #include <vector>
 
-#include "auto_apms_behavior_tree/executor/action_based_executor.hpp"
+#include "auto_apms_behavior_tree/executor/action_based_executor_node.hpp"
 #include "auto_apms_behavior_tree/executor/executor_node.hpp"
 #include "auto_apms_behavior_tree_core/builder.hpp"
 #include "auto_apms_nav2/behavior_navigator_template.hpp"
@@ -63,7 +63,7 @@ private:
     return TreeExecutorNode::shouldAcceptGoal(uuid, goal_ptr);
   }
 
-  void onAcceptedGoal(std::shared_ptr<TriggerActionContext::GoalHandle> goal_handle_ptr) override
+  void onAcceptedGoal(std::shared_ptr<TriggerGoalHandle> goal_handle_ptr) override
   {
     args_.plugin_muxer->startNavigating(args_.navigator_name);
     TreeExecutorNode::onAcceptedGoal(goal_handle_ptr);
@@ -82,14 +82,6 @@ private:
   {
     // Modify blackboard to add Nav2-specific utilities for use in behavior trees
     args_.preconfigureBlackboard(bb);
-
-    // Testing: Set predefined goal pose
-    // geometry_msgs::msg::PoseStamped goal_pose;
-    // goal_pose.header.frame_id = "map";
-    // goal_pose.pose.position.x = 0.6151242852210999;
-    // goal_pose.pose.position.y = 0.041284047067165375;
-    // goal_pose.pose.position.z = 0.00250244140625;
-    // bb.set("goal", goal_pose);
   }
 
   void postBuild(auto_apms_behavior_tree::Tree & tree) override
@@ -105,11 +97,11 @@ private:
 };
 
 class NavigateToPoseExecutorNode
-: public auto_apms_behavior_tree::ActionBasedTreeExecutor<nav2_msgs::action::NavigateToPose>
+: public auto_apms_behavior_tree::ActionBasedTreeExecutorNode<nav2_msgs::action::NavigateToPose>
 {
 public:
   NavigateToPoseExecutorNode(BehaviorNavigatorTreeExecutorArgs args)
-  : ActionBasedTreeExecutor(args.navigator_name, "navigate_to_pose", args.executor_options), args_(args)
+  : ActionBasedTreeExecutorNode(args.navigator_name, "navigate_to_pose", args.executor_options), args_(args)
   {
     double tick_rate = this->getExecutorParameters().tick_rate;
     args_.bt_loop_duration =
@@ -120,24 +112,30 @@ private:
   auto_apms_behavior_tree::TreeConstructor getTreeConstructorFromGoal(
     std::shared_ptr<const TriggerGoal> goal_ptr) override
   {
-    return [this, pose = goal_ptr->pose](auto_apms_behavior_tree::TreeBlackboardSharedPtr bb_ptr) {
-      auto_apms_behavior_tree::core::TreeBuilder::SharedPtr builder = this->createTreeBuilder();
-      auto tree_ele =
-        builder->newTreeFromResource("auto_apms_nav2::navigate_to_pose_w_replanning_and_recovery::MainTree");
+    auto_apms_behavior_tree::TreeConstructor constructor = makeTreeConstructorWithBuildHandler(
+      "auto_apms_behavior_tree::TreeFromResourceBuildHandler",
+      "auto_apms_nav2::navigate_to_pose_w_replanning_and_recovery::MainTree");
 
-      // Set the goal pose from the action goal
+    // The Nav2 tree reads the target pose from the "goal" blackboard entry
+    return [constructor, pose = goal_ptr->pose](auto_apms_behavior_tree::TreeBlackboardSharedPtr bb_ptr) {
       bb_ptr->set("goal", pose);
-
-      // Create the tree
-      BT::Tree tree = builder->instantiate(tree_ele, bb_ptr);
-
-      // Forward blackboard preconfiguration to all subtrees as well since some Nav2 BT nodes expect certain blackboard
-      // entries to be present on their local blackboard
-      for (auto & subtree : tree.subtrees) {
-        args_.preconfigureBlackboard(*subtree->blackboard);
-      }
-      return tree;
+      return constructor(bb_ptr);
     };
+  }
+
+  void preBuild(
+    auto_apms_behavior_tree::core::TreeBuilder & /*builder*/, const std::string & /*build_request*/,
+    const std::string & /*entry_point*/, const auto_apms_behavior_tree::core::NodeManifest & /*node_manifest*/,
+    auto_apms_behavior_tree::TreeBlackboard & bb) override
+  {
+    args_.preconfigureBlackboard(bb);
+  }
+
+  void postBuild(auto_apms_behavior_tree::Tree & tree) override
+  {
+    for (auto & subtree : tree.subtrees) {
+      args_.preconfigureBlackboard(*subtree->blackboard);
+    }
   }
 
   bool shouldAcceptGoal(const rclcpp_action::GoalUUID & uuid, std::shared_ptr<const TriggerGoal> goal_ptr) override
@@ -148,19 +146,19 @@ private:
         rclcpp_action::to_string(uuid).c_str());
       return false;
     }
-    return ActionBasedTreeExecutor::shouldAcceptGoal(uuid, goal_ptr);
+    return ActionBasedTreeExecutorNode::shouldAcceptGoal(uuid, goal_ptr);
   }
 
-  void onAcceptedGoal(std::shared_ptr<TriggerActionContext::GoalHandle> goal_handle_ptr) override
+  void onAcceptedGoal(std::shared_ptr<TriggerGoalHandle> goal_handle_ptr) override
   {
     args_.plugin_muxer->startNavigating(args_.navigator_name);
-    ActionBasedTreeExecutor::onAcceptedGoal(goal_handle_ptr);
+    ActionBasedTreeExecutorNode::onAcceptedGoal(goal_handle_ptr);
   }
 
   void onGoalExecutionTermination(const ExecutionResult & result, TriggerActionContext & context) override
   {
     args_.plugin_muxer->stopNavigating(args_.navigator_name);
-    ActionBasedTreeExecutor::onGoalExecutionTermination(result, context);
+    ActionBasedTreeExecutorNode::onGoalExecutionTermination(result, context);
   }
 
   BehaviorNavigatorTreeExecutorArgs args_;

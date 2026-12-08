@@ -4,6 +4,10 @@ bt_navigator:
     robot_base_frame: base_link
     transform_tolerance: 0.1
     filter_duration: 0.3
-    navigators: ['auto_apms_generic_behavior']
+    navigators: ['auto_apms_navigate_to_pose', 'auto_apms_generic_behavior']
+    # Serves the NavigateToPose action (navigate_to_pose) with an AutoAPMS executor
+    auto_apms_navigate_to_pose:
+      plugin: "auto_apms_nav2::NavigateToPoseNavigator"
+    # Runs any AutoAPMS behavior through the StartTreeExecutor action
     auto_apms_generic_behavior:
       plugin: "auto_apms_nav2::GenericBehaviorNavigator"
