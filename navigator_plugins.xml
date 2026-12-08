@@ -1,14 +1,14 @@
 <class_libraries>
-	<library path="auto_apms_nav2_navigator">
-	  <class
-	  	type="auto_apms_nav2::GenericBehaviorNavigator"
-	  	base_class_type="nav2_core::NavigatorBase">
-	    <description>Generic behavior tree navigator compatible with AutoAPMS</description>
-	  </class>
+  <library path="auto_apms_nav2_navigator">
     <class
-      type="auto_apms_nav2::NavigateToPoseExecutorNode"
-      base_class_type="auto_apms_behavior_tree::ActionBasedTreeExecutor<nav2_msgs::action::NavigateToPose>">
-      <description>Behavior tree executor for NavigateToPose action, compatible with AutoAPMS</description>
+      type="auto_apms_nav2::GenericBehaviorNavigator"
+      base_class_type="nav2_core::NavigatorBase">
+      <description>Runs any AutoAPMS behavior through the StartTreeExecutor action, with Nav2 utilities on the blackboard</description>
     </class>
-	</library>
+    <class
+      type="auto_apms_nav2::NavigateToPoseNavigator"
+      base_class_type="nav2_core::NavigatorBase">
+      <description>Serves the NavigateToPose action with an AutoAPMS behavior tree executor</description>
+    </class>
+  </library>
 </class_libraries>

@@ -10,6 +10,7 @@ find_package(pluginlib REQUIRED)
 find_package(nav2_core REQUIRED)
 find_package(nav2_behavior_tree REQUIRED)
 find_package(nav2_bt_navigator REQUIRED)
+find_package(nav2_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(auto_apms_behavior_tree REQUIRED)
 
@@ -49,6 +50,7 @@ endif()
 target_link_libraries(${PROJECT_NAME}_navigator PRIVATE
   pluginlib::pluginlib
   rclcpp::rclcpp
+  ${nav2_msgs_TARGETS}
   auto_apms_behavior_tree::auto_apms_behavior_tree
 )
 if(TARGET nav2_core::nav2_core)

@@ -1,0 +1,17 @@
+name: Kilted (apt)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - "**"
+
+jobs:
+  build_and_test:
+    uses: AutoAPMS/auto-apms/.github/workflows/build-and-test-reusable.yaml@master
+    with:
+      ros_distribution: kilted
+      docker_image: ubuntu:noble
+      package_name: auto_apms_nav2
