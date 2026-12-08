@@ -1,6 +1,10 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="AutoAPMS Nav2 Navigators: AutoAPMS behaviors inside the Nav2 BT Navigator" width="100%">
-</p>
+<!-- Banner: generated with tools/make_integration_banner.py from https://github.com/AutoAPMS/auto-apms, run from this repository root:
+python3 <auto-apms>/tools/make_integration_banner.py \
+  --title 'Nav2 Navigators' --subtitle 'AutoAPMS behaviors inside the Nav2 BT Navigator' \
+  --chip NavigateToPose --chip 'Any behavior' --chip 'Nav2 BT nodes' \
+  --icon https://raw.githubusercontent.com/ros-navigation/navigation2/main/doc/nav2_logo.png -o docs/banner.svg
+-->
+<p align="center"><img src="docs/banner.svg" alt="AutoAPMS Nav2 Navigators: AutoAPMS behaviors inside the Nav2 BT Navigator" width="100%"></p>
 
 <p align="center">
   <a href="https://github.com/AutoAPMS/auto_apms_nav2/actions/workflows/jazzy.yaml"><img alt="Jazzy (apt)" src="https://github.com/AutoAPMS/auto_apms_nav2/actions/workflows/jazzy.yaml/badge.svg"></a>
