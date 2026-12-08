@@ -18,6 +18,8 @@ python3 <auto-apms>/tools/make_integration_banner.py \
 
 This package plugs [AutoAPMS](https://github.com/AutoAPMS/auto-apms) into [Nav2](https://nav2.org/). It provides navigator plugins for the Nav2 BT Navigator that run behavior trees with the AutoAPMS executor, so Nav2 trees and your own behaviors share one execution engine, one CLI and one way of registering nodes.
 
+The full documentation, including a walkthrough in the TurtleBot3 simulation, is in the [Nav2 integration guide](https://autoapms.github.io/auto-apms-guide/integration/nav2).
+
 ## How it fits together
 
 ```mermaid
