@@ -83,12 +83,24 @@ endif()
 set(_generate_nav2_node_registration_adapter_src "${CMAKE_CURRENT_SOURCE_DIR}/src/cli/generate_nav2_node_registration_adapter.cpp")
 set(_generate_nav2_node_registration_adapter_bin "${CMAKE_CURRENT_BINARY_DIR}/generate_nav2_node_registration_adapter")
 
+# The generator includes nav2_behavior_tree/plugins_list.hpp. Up to Kilted, nav2_behavior_tree_INCLUDE_DIRS contains
+# its include directory. From Lyrical on, nav2_behavior_tree only exports CMake targets, so the variable lists just the
+# dependencies' directories and the package's own directory comes from the imported target.
+set(_nav2_behavior_tree_include_dirs ${nav2_behavior_tree_INCLUDE_DIRS})
+if(TARGET nav2_behavior_tree::nav2_behavior_tree)
+  get_target_property(_nav2_behavior_tree_target_include_dirs
+    nav2_behavior_tree::nav2_behavior_tree INTERFACE_INCLUDE_DIRECTORIES)
+  if(_nav2_behavior_tree_target_include_dirs)
+    list(APPEND _nav2_behavior_tree_include_dirs ${_nav2_behavior_tree_target_include_dirs})
+  endif()
+endif()
+
 try_compile(
   _generate_nav2_node_registration_adapter_compile_result
   "${CMAKE_CURRENT_BINARY_DIR}/generate_nav2_node_registration_adapter_build"
   "${_generate_nav2_node_registration_adapter_src}"
   CMAKE_FLAGS
-    "-DINCLUDE_DIRECTORIES=${nav2_behavior_tree_INCLUDE_DIRS}"
+    "-DINCLUDE_DIRECTORIES=${_nav2_behavior_tree_include_dirs}"
   LINK_LIBRARIES behaviortree_cpp::behaviortree_cpp
   COPY_FILE "${_generate_nav2_node_registration_adapter_bin}"
   OUTPUT_VARIABLE _generate_nav2_node_registration_adapter_compile_output

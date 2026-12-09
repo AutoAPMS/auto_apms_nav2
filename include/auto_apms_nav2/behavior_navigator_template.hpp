@@ -38,6 +38,7 @@ struct BehaviorNavigatorTreeExecutorArgs
 {
   auto_apms_behavior_tree::TreeExecutorNodeOptions executor_options;
   std::string navigator_name;
+  nav2_core::NavigatorBase * navigator;
   rclcpp::Logger * logger;
   std::shared_ptr<Nav2ClientNodeT> client_node;
   nav2_core::FeedbackUtils feedback_utils;
@@ -49,6 +50,25 @@ struct BehaviorNavigatorTreeExecutorArgs
   std::chrono::milliseconds cancel_timeout;
 
   void preconfigureBlackboard(auto_apms_behavior_tree::TreeBlackboard & bb);
+
+  // Jazzy and Kilted: the muxer tracks the active navigator by name. Lyrical+: by pointer.
+  void startNavigating()
+  {
+#ifdef AUTO_APMS_NAV2_RCLCPP_NODE
+    plugin_muxer->startNavigating(navigator_name);
+#else
+    plugin_muxer->startNavigating(navigator);
+#endif
+  }
+
+  void stopNavigating()
+  {
+#ifdef AUTO_APMS_NAV2_RCLCPP_NODE
+    plugin_muxer->stopNavigating(navigator_name);
+#else
+    plugin_muxer->stopNavigating(navigator);
+#endif
+  }
 };
 
 template <class TreeExecutorNodeT>
@@ -68,6 +88,11 @@ public:
   bool on_deactivate() override;
 
   bool on_cleanup() override;
+
+#ifndef AUTO_APMS_NAV2_RCLCPP_NODE
+  // Lyrical+: another navigator that receives a goal may preempt this one (parameter allow_navigator_preemption).
+  void preempt() override;
+#endif
 
 private:
   const std::string navigator_name_;
@@ -147,6 +172,7 @@ bool BehaviorNavigatorTemplate<TreeExecutorNodeT>::on_configure(
   BehaviorNavigatorTreeExecutorArgs args;
   args.executor_options = executor_options;
   args.navigator_name = navigator_name_;
+  args.navigator = this;
   args.logger = &logger_;
   args.client_node = client_node_;
   args.feedback_utils = feedback_utils;
@@ -173,6 +199,19 @@ bool BehaviorNavigatorTemplate<TreeExecutorNodeT>::on_activate()
 
   return true;
 }
+
+#ifndef AUTO_APMS_NAV2_RCLCPP_NODE
+template <class TreeExecutorNodeT>
+void BehaviorNavigatorTemplate<TreeExecutorNodeT>::preempt()
+{
+  // Terminate the running tree. The executor then reports the termination, which releases the muxer, so the
+  // preempting navigator can take over.
+  if (tree_executor_node_ && tree_executor_node_->isBusy()) {
+    RCLCPP_INFO(logger_, "Preempted by another navigator. Terminating the running behavior tree.");
+    tree_executor_node_->setControlCommand(auto_apms_behavior_tree::TreeExecutorBase::ControlCommand::TERMINATE);
+  }
+}
+#endif
 
 template <class TreeExecutorNodeT>
 bool BehaviorNavigatorTemplate<TreeExecutorNodeT>::on_deactivate()

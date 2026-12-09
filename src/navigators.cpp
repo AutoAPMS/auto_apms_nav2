@@ -65,13 +65,13 @@ private:
 
   void onAcceptedGoal(std::shared_ptr<TriggerGoalHandle> goal_handle_ptr) override
   {
-    args_.plugin_muxer->startNavigating(args_.navigator_name);
+    args_.startNavigating();
     TreeExecutorNode::onAcceptedGoal(goal_handle_ptr);
   }
 
   void onGoalExecutionTermination(const ExecutionResult & result, TriggerActionContext & context) override
   {
-    args_.plugin_muxer->stopNavigating(args_.navigator_name);
+    args_.stopNavigating();
     TreeExecutorNode::onGoalExecutionTermination(result, context);
   }
 
@@ -151,13 +151,13 @@ private:
 
   void onAcceptedGoal(std::shared_ptr<TriggerGoalHandle> goal_handle_ptr) override
   {
-    args_.plugin_muxer->startNavigating(args_.navigator_name);
+    args_.startNavigating();
     ActionBasedTreeExecutorNode::onAcceptedGoal(goal_handle_ptr);
   }
 
   void onGoalExecutionTermination(const ExecutionResult & result, TriggerActionContext & context) override
   {
-    args_.plugin_muxer->stopNavigating(args_.navigator_name);
+    args_.stopNavigating();
     ActionBasedTreeExecutorNode::onGoalExecutionTermination(result, context);
   }
 
